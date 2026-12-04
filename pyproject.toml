@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rawu-py-pyramid"
+version = "1.0.0"
+description = "Zero-dependency three-tier verification, SHA-256 ledger gatekeeper, and GUI/CLI local runner framework for AI-generated Python scripts."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "RaWu", email = "contact@ugoodraul.com" }]
+keywords = ["ai-agents", "verification", "automation", "python", "cli", "gui", "gatekeeper"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://ugoodraul.com"
+Repository = "https://github.com/ugoodraul/rawu-py-pyramid"
+
+[project.scripts]
+rawu-gatekeeper = "core.gatekeeper:main"
+rawu-schedule = "core.schedule_helper:main"

@@ -1,0 +1,2 @@
+這是一份包含繁體中文與空白字元的測試樣本檔。
+RaWu Py Pyramid Demo Input (UTF-8).

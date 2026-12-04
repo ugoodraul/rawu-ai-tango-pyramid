@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Secrets & local env
+.env
+.env.*
+*.key
+*.pem
+
+# Generated runtime artifacts (keep examples/demo_project/data/)
+artifacts/
+verify/ledger.json
+verify/bypass_log.jsonl
+verify/*_runner.json
+run_*.bat
+run_*.sh
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
