@@ -1,6 +1,6 @@
-# RaWu AI-Tango-Pyramid (`rawu-py-pyramid`)｜拉烏 py 驗證金字塔
+# RaWu AI-Tango-Pyramid｜拉烏 py 驗證金字塔
 
-[![CI](https://github.com/ugoodraul/rawu-py-pyramid/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/ugoodraul/rawu-ai-tango-pyramid/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a8825a.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-4a9e6c.svg)](#)
@@ -55,8 +55,8 @@ Requires **Python 3.10+** (zero `pip install` needed).
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/ugoodraul/rawu-py-pyramid.git
-cd rawu-py-pyramid
+git clone https://github.com/ugoodraul/rawu-ai-tango-pyramid.git
+cd rawu-ai-tango-pyramid
 
 # 2. Run the full built-in test suite
 python -m unittest discover -s tests -v
