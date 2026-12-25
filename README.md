@@ -9,7 +9,7 @@
 > A zero-dependency, three-tier verification & local-runner framework for AI-generated Python automation scripts (**v1.1.0 / Guide v3.4**).
 > **AI designs and cross-verifies blindly. Your local terminal executes (0 AI tokens). Humans own the direction.**
 >
-> *Part of the RaWu Open-Source Trilogy*: **RaWu AI-Tango-Pyramid** *(this repo)* · **RaWu AI-Playground** *(local multi-AI workspace governance)* · **RaWu Essay2Video-NoCloud** *(upcoming)*.
+> *Part of the RaWu Open-Source Trilogy*: **RaWu AI-Tango-Pyramid** *(this repo)* · **[RaWu AI-Playground](https://github.com/ugoodraul/rawu-ai-playground)** *(local multi-AI workspace governance)* · **RaWu Essay2Video-NoCloud** *(upcoming)*.
 
 ![Architecture Poster](docs/poster_zh_tw.png)
 

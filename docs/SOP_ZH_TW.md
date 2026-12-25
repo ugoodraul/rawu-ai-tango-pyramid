@@ -1,7 +1,7 @@
-# 【RaWu Py Pyramid｜拉烏 py 驗證金字塔】標準作業規範 SOP（v1.0 開源通用版）
+# 【RaWu AI-Tango-Pyramid (`rawu-py-pyramid`)｜拉烏 py 驗證金字塔】標準作業規範 SOP（v1.1.0／指南 v3.4 開源通用版）
 
 > **作者**：RaWu ([https://ugoodraul.com](https://ugoodraul.com))｜**授權**：MIT
-> **適用對象**：所有與 AI 協作撰寫 Python 自動化腳本的開發者、營運者與 AI Coding Agents。
+> **核心演進律（v3.4）**：**文字是提醒，檢查是擋住**；同一錯犯第 2 次不再往規則檔加字，改寫成確定性程式檢查；AI 額度大頭優先留給獨立盲測驗證。L1（唯讀／不動資料 `.py`）免寫驗收腳本直接放行；以下 6 步適用於 L2／L3。
 
 ---
 
@@ -25,13 +25,13 @@
 
 ## 二、第一步：產出「通用 py ＋ 執行啟動檔」的 6 步 SOP
 
-1. **對齊需求與紅線**：釐清輸入來源（檔案／資料夾／API）、預期輸出與不可碰觸的紅線。
+1. **先定級並 3～5 行複述對齊**：確認 L2 或 L3（L3 須落實憑證與最小權限隔離），動手寫碼前用 3～5 行白話複述輸入來源、預期產出、驗收標準與紅線，待確認再開工。
 2. **依範本寫通用執行腳本** `scripts/steps/<job>.py`：
-   - 參考 `templates/task_template.py`。
+   - 參考 `templates/task_template.py`，頂端標記 `# GENERATED-BY: <model-a>`。
    - `dry-run`（預設）與 `apply` **必須共用同一條邏輯**，只在最後寫入行加開關；寫前自動備份。
-3. **派獨立檢驗代理寫唯讀驗收腳本** `scripts/steps/verify_<job>.py`：
-   - 參考 `templates/verify_template.py`，不共用主腳本程式碼。
-   - 檢查真實內容特徵（檔案大小、尺寸、MD5、HTTP 內容、DB 欄位、外部獨立信源）。
+3. **以不同模型盲測產出唯讀驗收腳本** `scripts/steps/verify_<job>.py`：
+   - 透過 `core/gemini_verify_writer.py` 只看規格書產出（標記 `# GENERATED-BY: gemini-api`），不看主腳本實作；`gatekeeper.py` 會在封存時硬擋同源或無標記。
+   - 檢查真實內容特徵（檔案大小、尺寸、MD5/SHA-256、HTTP 內容、DB 欄位、外部獨立信源）。
 4. **刁鑽樣本交叉驗證（故障注入／Before 原因斷言 Fail → Apply → After Pass）**：
    - 樣本專挑邊界情況（中文／空白檔名、特大檔、空值）。
    - 修正型任務先對未修復狀態跑出「指定業務原因的 FAIL」；新增型任務故意餵壞資料確認驗證腳本會亮紅燈。
