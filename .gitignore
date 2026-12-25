@@ -24,3 +24,7 @@ run_*.sh
 Thumbs.db
 .vscode/
 .idea/
+
+# Local personal handoff files (keep private)
+STATE.md
+交接卡.md

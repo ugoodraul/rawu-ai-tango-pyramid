@@ -1,16 +1,23 @@
 # -*- coding: utf-8 -*-
-"""RaWu Py Pyramid — Reusable Task Script Template (v1.0.0)
+# GENERATED-BY: deepseek
+"""【拉烏py驗證金字塔】通用任務腳本範本 v3.2（複製後請改寫 load_sources / process_one）
 
-Copy to `<your-project>/scripts/steps/<job>.py` and customize `load_sources()` and `process_one()`.
-Design rules:
-  - Single code path shared by `--dry-run` (default) and `--apply` (switch only at final write).
-  - Supports `--input <path>` (manual/GUI), `--auto-pick` (scheduled automation), and `--limit N` (sample/canary).
+來源標記說明：本行為雙源檢查依據，代表「執行腳本由哪個模型撰寫」。
+檢驗腳本（verify_<job>.py）必須由不同模型產生（建議用 core/gemini_verify_writer.py），
+否則 gatekeeper auto-seal 會以「同源」為由拒絕封存。
 """
 import argparse
 import json
 import sys
 import time
 from pathlib import Path
+
+
+def resolve_project_root() -> Path:
+    here = Path(__file__).resolve()
+    if here.parent.name == "steps" and here.parent.parent.name == "scripts":
+        return here.parents[2]
+    return Path.cwd().resolve()
 
 
 def utf8_console():
@@ -22,35 +29,35 @@ def utf8_console():
 
 
 def load_sources(input_path: str | None, auto_pick: bool) -> list[dict]:
+    """回傳待處理項目清單。請依專案需求改寫。"""
     if auto_pick:
-        data_dir = Path("data")
-        if data_dir.is_dir():
-            return [{"id": f.stem, "source": str(f)} for f in sorted(data_dir.iterdir()) if f.is_file()]
-        return []
+        # TODO: 第三階段排程自動化——主動從專案來源資料夾篩選尚未處理的合適素材
+        return [{"id": "auto_001", "source": "AUTO_SELECTED"}]
     if input_path:
         p = Path(input_path)
         if not p.exists():
-            raise SystemExit(f"ERROR: Input path not found: {p}")
+            raise SystemExit(f"❌ 找不到輸入來源：{p}")
         if p.is_dir():
             return [{"id": f.stem, "source": str(f)} for f in sorted(p.iterdir()) if f.is_file()]
         return [{"id": p.stem, "source": str(p)}]
-    raise SystemExit("ERROR: Provide --input <path> or --auto-pick.")
+    raise SystemExit("❌ 請指定 --input <來源路徑> 或使用 --auto-pick")
 
 
 def backup_before_apply(out_dir: Path):
-    """Implement backup logic (DB dump / file snapshot) before any real write."""
+    """正式寫入前先做備份（L2/L3 必備）。"""
+    # TODO: 依專案改為資料庫備份或檔案備份
     pass
 
 
 def process_one(item: dict, apply_mode: bool, out_dir: Path) -> dict:
-    src = Path(item["source"])
-    content = src.read_text(encoding="utf-8", errors="replace") if src.is_file() else ""
-    payload = {"id": item["id"], "source": item["source"], "chars": len(content), "preview": content[:120]}
-    result = {**payload, "status": "dry_run_ok"}
+    """dry-run 與 apply 共用同一套處理邏輯，只在最後寫入行判斷 apply_mode！"""
+    result = {"id": item["id"], "source": item["source"], "status": "dry_run_ok"}
+    # TODO: 在此執行計算、轉換、驗證等共通邏輯
 
     if apply_mode:
+        # TODO: 只在這裡做實際寫入（寫檔案 / 呼叫 API / 寫資料庫）
         out_file = out_dir / f"{item['id']}_output.json"
-        out_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        out_file.write_text(json.dumps(item, ensure_ascii=False, indent=2), encoding="utf-8")
         result["status"] = "applied"
         result["output"] = str(out_file)
     return result
@@ -58,31 +65,37 @@ def process_one(item: dict, apply_mode: bool, out_dir: Path) -> dict:
 
 def main():
     utf8_console()
-    ap = argparse.ArgumentParser(description="RaWu Py Pyramid Task Script")
-    ap.add_argument("--input", default="", help="Input file or directory")
-    ap.add_argument("--auto-pick", action="store_true", help="Auto-select unprocessed inputs")
-    ap.add_argument("--limit", type=int, default=0, help="Process only first N items (0 = all)")
-    ap.add_argument("--apply", action="store_true", help="Perform real writes (default: dry-run)")
+    ap = argparse.ArgumentParser(description="拉烏金字塔標準任務腳本 v3.1")
+    ap.add_argument("--input", default="", help="來源檔案或資料夾路徑")
+    ap.add_argument("--auto-pick", action="store_true", help="自動篩選來源（排程用）")
+    ap.add_argument("--limit", type=int, default=0, help="只處理前 N 筆（0=全部）")
+    mode_grp = ap.add_mutually_exclusive_group()
+    mode_grp.add_argument("--dry-run", action="store_true", help="預演模式（預設，不寫入正式成品）")
+    mode_grp.add_argument("--apply", action="store_true", help="正式寫入（未加為 dry-run）")
     a = ap.parse_args()
 
     items = load_sources(a.input or None, a.auto_pick)
     if a.limit > 0:
         items = items[:a.limit]
 
+    project_root = resolve_project_root()
     ts = time.strftime("%Y%m%d_%H%M%S")
-    out_dir = Path("artifacts") / Path(__file__).stem / ts
+    out_dir = project_root / "artifacts" / Path(__file__).stem / ts
     out_dir.mkdir(parents=True, exist_ok=True)
 
     mode = "APPLY" if a.apply else "DRY-RUN"
-    print(f"=== [{Path(__file__).stem}] Mode: {mode} | Items: {len(items)} ===")
+    print(f"=== [{Path(__file__).stem}] 模式：{mode}｜待處理：{len(items)} 筆 ===")
 
     if a.apply:
         backup_before_apply(out_dir)
 
     results = [process_one(it, a.apply, out_dir) for it in items]
     rep = out_dir / "run_report.json"
-    rep.write_text(json.dumps({"mode": mode, "count": len(results), "items": results}, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[DONE] {mode}: {len(results)} item(s) -> {rep}")
+    rep.write_text(
+        json.dumps({"mode": mode, "count": len(results), "items": results}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"✅ 完成（{mode}）：共 {len(results)} 筆｜報表：{rep}")
 
 
 if __name__ == "__main__":

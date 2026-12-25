@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rawu-py-pyramid"
-version = "1.0.0"
+version = "1.1.0"
 description = "Zero-dependency three-tier verification, SHA-256 ledger gatekeeper, and GUI/CLI local runner framework for AI-generated Python scripts."
 readme = "README.md"
 license = { file = "LICENSE" }

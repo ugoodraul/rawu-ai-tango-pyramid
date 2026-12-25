@@ -42,6 +42,33 @@ class TestRaWuPyPyramid(unittest.TestCase):
         args = ui_launcher.parse_extra_args('--limit 5 --tag "hello world"')
         self.assertEqual(args, ["--limit", "5", "--tag", "hello world"])
 
+    def test_dual_source_guard_blocks_same_model_and_missing_mark(self):
+        """雙源檢查：同源必擋、無標記必擋、異源必放行。"""
+        with tempfile.TemporaryDirectory() as td:
+            proj = Path(td)
+            steps = proj / "scripts" / "steps"
+            steps.mkdir(parents=True)
+            exec_py = steps / "job.py"
+            exec_py.write_text("# GENERATED-BY: deepseek\nprint('x')\n", encoding="utf-8")
+            verify_py = steps / "verify_job.py"
+
+            # 1) 同源（deepseek 驗 deepseek）→ 必須擋
+            verify_py.write_text("# GENERATED-BY: deepseek\nprint('x')\n", encoding="utf-8")
+            ok, msg = gatekeeper.check_dual_source(proj, exec_py, verify_py, exec_source="deepseek")
+            self.assertFalse(ok, msg)
+            self.assertIn("同源", msg)
+
+            # 2) 缺少來源標記 → 必須擋
+            verify_py.write_text("print('x')\n", encoding="utf-8")
+            ok, msg = gatekeeper.check_dual_source(proj, exec_py, verify_py, exec_source="deepseek")
+            self.assertFalse(ok, msg)
+            self.assertIn("GENERATED-BY", msg)
+
+            # 3) 異源（gemini 驗 deepseek）→ 必須放行
+            verify_py.write_text("# GENERATED-BY: gemini-api\nprint('x')\n", encoding="utf-8")
+            ok, msg = gatekeeper.check_dual_source(proj, exec_py, verify_py, exec_source="deepseek")
+            self.assertTrue(ok, msg)
+
     def test_full_end_to_end_lifecycle_seal_run_tamper_and_bypass(self):
         gk = REPO_ROOT / "core" / "gatekeeper.py"
         demo_src = REPO_ROOT / "examples" / "demo_project"
@@ -83,6 +110,21 @@ class TestRaWuPyPyramid(unittest.TestCase):
             )
             self.assertEqual(r_af.returncode, 0, r_af.stderr)
 
+            # 3.5 產生黃金驗收單（auto-seal 的必要輸入）
+            golden = proj / "verify" / "golden" / "demo_process_verify.json"
+            golden.parent.mkdir(parents=True, exist_ok=True)
+            golden.write_text(
+                json.dumps(
+                    {
+                        "job": "demo_process",
+                        "pass": True,
+                        "checks": [{"name": "after_apply_pass", "pass": True, "detail": "UTF-8 樣本套用後驗證通過"}],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
             # 4. auto-seal -> generates both .bat and .sh runners + ledger.json
             r_seal = subprocess.run(
                 [sys.executable, str(gk), "auto-seal", "--project", str(proj), "--script", "scripts/steps/demo_process.py"],
@@ -114,7 +156,7 @@ class TestRaWuPyPyramid(unittest.TestCase):
                 cwd=proj, capture_output=True, text=True, encoding="utf-8",
             )
             self.assertNotEqual(r_tamp.returncode, 0)
-            self.assertIn("SHA-256 mismatch", r_tamp.stdout + r_tamp.stderr)
+            self.assertIn("Hash 已變動", r_tamp.stdout + r_tamp.stderr)
 
             # 7. L3 escalation without review evidence MUST BLOCK
             r_l3 = subprocess.run(

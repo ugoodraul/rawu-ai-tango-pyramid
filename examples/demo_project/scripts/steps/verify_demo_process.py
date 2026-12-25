@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# GENERATED-BY: gemini-api
 """Independent Read-Only Verifier for Demo Task."""
 import argparse
 import json

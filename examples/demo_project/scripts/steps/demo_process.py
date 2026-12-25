@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# GENERATED-BY: deepseek
 """Demo Task Script for RaWu Py Pyramid."""
 import argparse
 import json

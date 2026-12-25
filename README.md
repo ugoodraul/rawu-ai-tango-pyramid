@@ -1,13 +1,15 @@
-# RaWu Py Pyramid｜拉烏 py 驗證金字塔
+# RaWu AI-Tango-Pyramid (`rawu-py-pyramid`)｜拉烏 py 驗證金字塔
 
 [![CI](https://github.com/ugoodraul/rawu-py-pyramid/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a8825a.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-4a9e6c.svg)](#)
 
-> **Interceptable · Verifiable · Rollback-Ready**
-> A zero-dependency, three-tier verification & local-runner framework for AI-generated Python automation scripts.
-> **AI designs and reviews. Your local terminal executes and verifies (0 AI tokens). Humans own the direction.**
+> **It takes two to tango · Interceptable · Verifiable · Rollback-Ready**
+> A zero-dependency, three-tier verification & local-runner framework for AI-generated Python automation scripts (**v1.1.0 / Guide v3.4**).
+> **AI designs and cross-verifies blindly. Your local terminal executes (0 AI tokens). Humans own the direction.**
+>
+> *Part of the RaWu Open-Source Trilogy*: **RaWu AI-Tango-Pyramid** *(this repo)* · **RaWu AI-Playground** *(local multi-AI workspace governance)* · **RaWu Essay2Video-NoCloud** *(upcoming)*.
 
 ![Architecture Poster](docs/poster_zh_tw.png)
 
@@ -21,8 +23,9 @@ AI coding agents write Python scripts fast—and fail just as fast in ways that 
 3. **Token burn**: Using high-tier LLMs to run repetitive batch operations wastes quota and money.
 
 **RaWu Py Pyramid** solves this with a practical, zero-dependency Python standard-library toolkit:
-- **AST + Heuristic Risk Classifier (`L1 / L2 / L3`)**: Scans script AST calls (`shutil.rmtree`, `os.remove`, `chmod`, etc.) and domain keywords (`payment`, `invoice`, `dns`, `nginx`, `DROP TABLE`, etc.) while ignoring comment noise—automatically escalating high-risk scripts to `L3`.
-- **Dual-Agent Cross-Verification**: One agent writes the executor (`--dry-run` and `--apply` share the exact same logic path); an independent agent writes a strictly read-only verifier tested via **Fault Injection / Before-Fail → Apply → After-Pass**.
+- **AST + Heuristic Risk Classifier (`L1 / L2 / L3`)**: L1 read-only scripts run with zero friction; L2/L3 require pre-coding 3–5 line alignment and dual-model verification. Scans script AST calls (`shutil.rmtree`, `os.remove`, `chmod`, etc.) and domain keywords (`payment`, `invoice`, `dns`, `nginx`, `DROP TABLE`, etc.) while ignoring comment noise—automatically escalating high-risk scripts to `L3` (with least-privilege isolation and hard-blocked unattended writes).
+- **Dual-Model Blind Verification (`core/gemini_verify_writer.py`)**: Executor (`# GENERATED-BY: <model-a>`) and strictly read-only verifier (`# GENERATED-BY: gemini-api`, seeing spec only—never executor code) MUST come from different models, tested via **Fault Injection (Before-Fail → Apply → After-Pass)**. `gatekeeper.py` hard-blocks same-model self-verification.
+- **Hard-Gate Evolution Law (v3.4)**: *Text is a reminder; a check is a wall.* If a mistake occurs twice, stop bloating rule files—promote it into a deterministic check and spend AI quota on independent verification first.
 - **Three-Piece SHA-256 Ledger Lock (`verify/ledger.json`)**: Locks script + config + sample files together. If a single byte changes after sealing—or after 30 days—execution is **hard-blocked** until re-verified.
 - **One Runner, Three Modes**: `gatekeeper.py auto-seal` generates `run_<job>.bat` (Windows) and `run_<job>.sh` (macOS/Linux):
   - **Double-click** → launches a zero-dependency **Tkinter GUI** to pick input files/folders and run `Dry-Run` or `Apply`.

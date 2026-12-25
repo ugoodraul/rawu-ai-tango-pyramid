@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to **RaWu Py Pyramid** will be documented in this file.
+All notable changes to **RaWu AI-Tango-Pyramid (`rawu-py-pyramid`)** will be documented in this file.
+
+## [1.1.0] - 2026-12-26 (Guide v3.4 Alignment)
+### Added
+- `core/gemini_verify_writer.py`: Independent Model-B blind verifier generator (reads spec only, emits read-only `verify_<job>.py` tagged `# GENERATED-BY: gemini-api`).
+- **Dual-Source Guard** in `core/gatekeeper.py`: Enforces `# GENERATED-BY:` tags on both executor and verifier scripts—hard-blocking missing tags or same-model self-verification (`test_dual_source_guard_blocks_same_model_and_missing_mark`).
+- **v3.4 Hard-Gate Evolution Law**: Formalized in README—escalate any 2nd-time failure into a deterministic check instead of adding prose reminders; prioritize AI quota for independent verification.
+- **L1 Zero-Friction Exemption & Pre-Coding Alignment**: Read-only/non-destructive L1 scripts run without verifier ceremony; L2/L3 require a 3–5 line plain-language alignment before coding and L3 least-privilege credential isolation.
 
 ## [1.0.0] - 2026-12-05
 ### Added
